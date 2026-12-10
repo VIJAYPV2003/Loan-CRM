@@ -1,0 +1,18 @@
+{% extends layout %}
+{% block heading %}Lead distribution{% endblock %}
+{% block content %}
+<div class="grid">
+  <form method="post" class="panel">
+    {% csrf_token %}
+    <h2>Morning allocation</h2>
+    <p><strong>{{ pool }}</strong> unassigned new lead(s) in the pool. Leads are dealt one by one so everyone gets a fair share.</p>
+    {% include "partials/form.html" %}
+    <button class="btn">Distribute leads</button>
+  </form>
+  <div class="panel">
+    <h2>Current queues</h2>
+    <table class="stack"><thead><tr><th>Employee</th><th>Waiting to be called</th><th>Total assigned</th></tr></thead>
+    <tbody>{% for e in queues %}<tr><td><a href="{% url 'portal:leads' %}?employee={{ e.pk }}">{{ e }}</a></td><td>{{ e.waiting }}</td><td>{{ e.total }}</td></tr>{% endfor %}</tbody></table>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% load humanize %}
+<div class="grid">
+  <div class="panel"><h2>{{ application.lead.name }}</h2>
+    <dl>
+      <dt>Status</dt><dd>{% include "partials/badge.html" with code=application.status label=application.get_status_display %}</dd>
+      <dt>Bank</dt><dd>{{ application.scheme.bank.name }}</dd>
+      <dt>Scheme</dt><dd>{{ application.scheme.name }} ({{ application.scheme.interest_rate }}%)</dd>
+      <dt>Requested</dt><dd>Rs {{ application.amount_requested|intcomma }} for {{ application.tenure_months }} months</dd>
+      <dt>Approved</dt><dd>{% if application.amount_approved %}Rs {{ application.amount_approved|intcomma }}{% else %}-{% endif %}</dd>
+      <dt>Disbursed</dt><dd>{% if application.amount_disbursed %}Rs {{ application.amount_disbursed|intcomma }}{% else %}-{% endif %}</dd>
+      <dt>Bank ref.</dt><dd>{{ application.bank_reference|default:"-" }}</dd>
+    </dl>
+    {% if missing %}<p class="alert error">Unverified required documents: {{ missing|join:", " }}</p>{% endif %}
+  </div>
+  <div>
+    {% if status_form %}
+    <form method="post" class="panel">{% csrf_token %}<h2>Update status</h2>
+      {% include "partials/form.html" with form=status_form %}
+      <button class="btn">Update</button>
+    </form>
+    {% endif %}
+    <form method="post" class="panel">{% csrf_token %}<h2>Bank follow-up</h2>
+      {% include "partials/form.html" with form=note_form %}
+      <button class="btn ghost" name="add_note" value="1">Add note</button>
+    </form>
+  </div>
+</div>
+<div class="panel"><h2>History</h2>
+  <ul class="timeline">{% for u in application.updates.all %}<li><strong>{{ u.get_status_display }}</strong><br>{{ u.note }}<small>{{ u.user|default:"System" }} &middot; {{ u.created_at|date:"d M Y, h:i A" }}</small></li>{% endfor %}</ul>
+</div>

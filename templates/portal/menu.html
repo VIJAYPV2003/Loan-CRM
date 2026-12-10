@@ -1,0 +1,6 @@
+{% extends layout %}
+{% block heading %}All modules{% endblock %}
+{% block content %}
+<nav class="menu panel">{% include "partials/admin_nav.html" %}</nav>
+<div class="panel"><p><strong>{{ user.display_name }}</strong><br><span class="muted">{{ user.get_role_display }}</span></p>{% include "partials/logout.html" %}</div>
+{% endblock %}

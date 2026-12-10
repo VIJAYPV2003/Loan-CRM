@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="auth"><div class="panel">
+  <h2>Access denied</h2>
+  <p>Your account ({{ user.get_role_display }}) cannot open this page.</p>
+  <p><a class="btn" href="{% url 'home' %}">Go to my home</a></p>
+  {% include "partials/logout.html" %}
+</div></div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}Customers{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Name, phone or city">
+  <select name="status"><option value="">All stages</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn ghost">Filter</button>
+</form>
+<div class="panel"><table class="stack">
+  <thead><tr><th>Name</th><th>Phone</th><th>Loan</th><th>Amount (Rs)</th><th>Stage</th><th>Handled by</th></tr></thead>
+  <tbody>{% for lead in page %}<tr><td><a href="{% url 'portal:lead_detail' lead.pk %}">{{ lead.name }}</a></td><td>{{ lead.phone }}</td><td>{{ lead.get_loan_type_display }}</td><td>{{ lead.amount_required|default_if_none:"-"|intcomma }}</td><td>{% include "partials/badge.html" with code=lead.status label=lead.get_status_display %}</td><td>{{ lead.assigned_to|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="6">No customers yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pager.html" %}
+{% endblock %}

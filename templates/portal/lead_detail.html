@@ -1,0 +1,41 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}{{ lead.name }}{% endblock %}
+{% block actions %}<a class="btn ghost" href="{% url 'portal:lead_edit' lead.pk %}">Edit / reassign</a>{% if not has_open %} <a class="btn" href="{% url 'portal:application_new' lead.pk %}">New loan application</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="grid">
+  <div class="panel">
+    <h2>Customer details</h2>
+    {% include "partials/lead_info.html" %}
+    <p><span class="muted">Assigned to:</span> {{ lead.assigned_to|default:"Unassigned" }}</p>
+  </div>
+  <form method="post" action="{% url 'portal:followup_add' lead.pk %}" class="panel">
+    {% csrf_token %}<h2>Schedule follow-up</h2>
+    {% include "partials/form.html" with form=followup_form %}
+    <button class="btn">Schedule</button>
+  </form>
+</div>
+<div class="panel">
+  <h2>Documents</h2>
+  {% if missing %}<p class="muted">Still to be verified: {{ missing|join:", " }}</p>{% endif %}
+  <table class="stack"><thead><tr><th>Type</th><th>Status</th><th>Remarks</th><th>File</th><th>Verify</th></tr></thead><tbody>
+    {% for d in lead.documents.all %}<tr>
+      <td>{{ d.get_doc_type_display }}</td>
+      <td>{% include "partials/badge.html" with code=d.status label=d.get_status_display %}</td>
+      <td>{{ d.remarks|default:"-" }}</td>
+      <td><a href="{% url 'document_file' d.pk %}" target="_blank">View</a></td>
+      <td>{% include "partials/review.html" with back="lead" %}</td>
+    </tr>{% empty %}<tr><td colspan="5">No documents yet.</td></tr>{% endfor %}
+  </tbody></table>
+  <form method="post" action="{% url 'portal:document_upload' lead.pk %}" enctype="multipart/form-data" class="filters">
+    {% csrf_token %}{{ document_form.doc_type }} {{ document_form.file }} <button class="btn ghost">Upload</button>
+  </form>
+</div>
+<div class="panel">
+  <h2>Loan applications</h2>
+  <table class="stack"><thead><tr><th>Number</th><th>Scheme</th><th>Amount (Rs)</th><th>Status</th></tr></thead><tbody>
+    {% for a in lead.applications.all %}<tr><td><a href="{% url 'portal:application_detail' a.pk %}">{{ a.number }}</a></td><td>{{ a.scheme }}</td><td>{{ a.amount_requested|intcomma }}</td><td>{% include "partials/badge.html" with code=a.status label=a.get_status_display %}</td></tr>
+    {% empty %}<tr><td colspan="4">No applications yet.</td></tr>{% endfor %}
+  </tbody></table>
+</div>
+{% include "partials/history.html" %}
+{% endblock %}

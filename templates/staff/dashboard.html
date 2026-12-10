@@ -1,0 +1,17 @@
+{% extends layout %}
+{% block heading %}My day{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'staff:next_lead' %}">Call next lead</a>{% endblock %}
+{% block content %}
+<div class="panel"><h2>{{ row.calls }} of {{ row.target }} calls done today</h2><div class="progress"><div style="width:{{ bar }}%"></div></div><p class="muted">{{ remaining }} to go</p></div>
+<div class="cards">
+  <a class="card" href="{% url 'staff:leads' %}?status=new"><span>Waiting to be called</span><b>{{ waiting }}</b><small>new leads</small></a>
+  <a class="card" href="{% url 'staff:followups' %}"><span>Follow-ups due</span><b>{{ due_count }}</b><small>today and overdue</small></a>
+  <a class="card" href="{% url 'staff:leads' %}?status=interested"><span>Interested today</span><b>{{ row.interested }}</b><small>{{ row.connected }} connected</small></a>
+  <a class="card" href="{% url 'staff:documents' %}"><span>Documents pending</span><b>{{ pending_docs }}</b><small>{{ rejected_docs }} rejected</small></a>
+</div>
+<div class="panel"><h2>Follow-ups to make</h2><table class="stack">
+  <thead><tr><th>When</th><th>Customer</th><th>Phone</th><th>Note</th></tr></thead>
+  <tbody>{% for f in due %}<tr><td class="{% if f.is_overdue %}late{% endif %}">{{ f.scheduled_at|date:"d M, h:i A" }}</td><td><a href="{% url 'staff:lead_detail' f.lead.pk %}">{{ f.lead.name }}</a></td><td><a href="tel:+91{{ f.lead.phone }}">{{ f.lead.phone }}</a></td><td>{{ f.note|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="4">No follow-ups due.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

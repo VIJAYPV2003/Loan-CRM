@@ -1,0 +1,8 @@
+{% with current=request.resolver_match.url_name %}
+<a href="{% url 'staff:dashboard' %}" class="{% if current == 'dashboard' %}active{% endif %}">My Day</a>
+<a href="{% url 'staff:leads' %}" class="{% if 'lead' in current %}active{% endif %}">My Leads</a>
+<a href="{% url 'staff:followups' %}" class="{% if current == 'followups' %}active{% endif %}">Follow-ups</a>
+<a href="{% url 'staff:documents' %}" class="{% if current == 'documents' %}active{% endif %}">Documents</a>
+<a href="{% url 'staff:applications' %}" class="{% if 'application' in current %}active{% endif %}">Applications</a>
+<a href="{% url 'staff:performance' %}" class="{% if current == 'performance' %}active{% endif %}">My Performance</a>
+{% endwith %}

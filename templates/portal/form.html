@@ -1,0 +1,9 @@
+{% extends layout %}
+{% block heading %}{{ title }}{% endblock %}
+{% block content %}
+<form method="post" class="panel narrow">
+  {% csrf_token %}
+  {% include "partials/form.html" %}
+  <button class="btn">Save</button> <button type="button" class="btn ghost" data-back>Cancel</button>
+</form>
+{% endblock %}

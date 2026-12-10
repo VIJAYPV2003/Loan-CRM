@@ -1,0 +1,11 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}Approvals &amp; closure{% endblock %}
+{% block content %}
+{% for title, items in sections %}
+<div class="panel"><h2>{{ title }} ({{ items|length }})</h2><table class="stack">
+  <thead><tr><th>Number</th><th>Customer</th><th>Bank</th><th>Requested (Rs)</th><th>Approved (Rs)</th><th>Status</th></tr></thead>
+  <tbody>{% for a in items %}<tr><td><a href="{% url 'portal:application_detail' a.pk %}">{{ a.number }}</a></td><td>{{ a.lead.name }}</td><td>{{ a.scheme.bank.name }}</td><td>{{ a.amount_requested|intcomma }}</td><td>{{ a.amount_approved|default_if_none:"-"|intcomma }}</td><td>{% include "partials/badge.html" with code=a.status label=a.get_status_display %}</td></tr>
+  {% empty %}<tr><td colspan="6">None.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endfor %}
+{% endblock %}

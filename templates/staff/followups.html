@@ -1,0 +1,11 @@
+{% extends layout %}
+{% block heading %}My follow-ups{% endblock %}
+{% block content %}
+{% include "partials/tabs.html" %}
+<div class="panel"><table class="stack">
+  <thead><tr><th>When</th><th>Customer</th><th>Phone</th><th>Note</th></tr></thead>
+  <tbody>{% for f in page %}<tr><td class="{% if f.is_overdue %}late{% endif %}">{{ f.scheduled_at|date:"d M, h:i A" }}</td><td><a href="{% url 'staff:lead_detail' f.lead.pk %}">{{ f.lead.name }}</a></td><td><a href="tel:+91{{ f.lead.phone }}">{{ f.lead.phone }}</a></td><td>{{ f.note|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="4">Nothing here.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pager.html" %}
+{% endblock %}

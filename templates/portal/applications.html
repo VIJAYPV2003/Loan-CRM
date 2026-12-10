@@ -1,0 +1,16 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}Loan applications{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Customer, phone or bank ref">
+  <select name="status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <button class="btn ghost">Filter</button>
+</form>
+<p class="muted">To start a new application, open a customer from the Customers page.</p>
+<div class="panel"><table class="stack">
+  <thead><tr><th>Number</th><th>Customer</th><th>Bank / scheme</th><th>Amount (Rs)</th><th>Status</th><th>Employee</th></tr></thead>
+  <tbody>{% for a in page %}<tr><td><a href="{% url 'portal:application_detail' a.pk %}">{{ a.number }}</a></td><td>{{ a.lead.name }}</td><td>{{ a.scheme.bank.name }}<br><small>{{ a.scheme.name }}</small></td><td>{{ a.amount_requested|intcomma }}</td><td>{% include "partials/badge.html" with code=a.status label=a.get_status_display %}</td><td>{{ a.lead.assigned_to|default:"-" }}</td></tr>
+  {% empty %}<tr><td colspan="6">No applications.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pager.html" %}
+{% endblock %}

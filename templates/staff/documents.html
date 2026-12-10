@@ -1,0 +1,11 @@
+{% extends layout %}
+{% block heading %}Document tracking{% endblock %}
+{% block content %}
+<div class="tabs"><a href="?" class="{% if not status %}active{% endif %}">All</a>{% for v, l in statuses %}<a href="?status={{ v }}" class="{% if status == v %}active{% endif %}">{{ l }}</a>{% endfor %}</div>
+<div class="panel"><table class="stack">
+  <thead><tr><th>Customer</th><th>Document</th><th>Status</th><th>Remarks</th><th>File</th></tr></thead>
+  <tbody>{% for d in page %}<tr><td><a href="{% url 'staff:lead_detail' d.lead.pk %}">{{ d.lead.name }}</a></td><td>{{ d.get_doc_type_display }}</td><td>{% include "partials/badge.html" with code=d.status label=d.get_status_display %}</td><td>{{ d.remarks|default:"-" }}</td><td><a href="{% url 'document_file' d.pk %}" target="_blank">View</a></td></tr>
+  {% empty %}<tr><td colspan="5">No documents.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pager.html" %}
+{% endblock %}

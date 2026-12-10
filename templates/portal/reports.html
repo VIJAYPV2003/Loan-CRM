@@ -1,0 +1,24 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}Reports &amp; analytics{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <label class="inline">From <input type="date" name="from" value="{{ start|date:'Y-m-d' }}"></label>
+  <label class="inline">To <input type="date" name="to" value="{{ end|date:'Y-m-d' }}"></label>
+  <button class="btn">Run</button>
+  <a class="btn ghost" href="{% url 'portal:report_export' %}?from={{ start|date:'Y-m-d' }}&to={{ end|date:'Y-m-d' }}">Export CSV</a>
+</form>
+<div class="grid">
+  <div class="panel"><h2>Call outcomes</h2>{% include "partials/bars.html" with data=outcomes %}</div>
+  <div class="panel"><h2>Applications by status</h2>{% include "partials/bars.html" with data=app_status %}</div>
+  <div class="panel"><h2>Daily calls (14 days)</h2>{% include "partials/bars.html" with data=trend %}</div>
+  <div class="panel"><h2>Customers by loan type (all time)</h2>{% include "partials/bars.html" with data=loan_types %}</div>
+</div>
+<div class="panel"><h2>Bank-wise performance</h2><table class="stack">
+  <thead><tr><th>Bank</th><th>Applications</th><th>Approved</th><th>Disbursed (Rs)</th></tr></thead>
+  <tbody>{% for b in banks %}<tr><td>{{ b.scheme__bank__name }}</td><td>{{ b.total }}</td><td>{{ b.approved }}</td><td>{{ b.amount|default:0|intcomma }}</td></tr>{% empty %}<tr><td colspan="4">No applications in this period.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="panel"><h2>Employee performance</h2><table class="stack">
+  <thead><tr><th>Employee</th><th>Calls</th><th>Target</th><th>Achieved</th><th>Connected</th><th>Interested</th><th>Disbursed</th><th>Amount (Rs)</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.employee }}</td><td>{{ r.calls }}</td><td>{{ r.target }}</td><td>{{ r.percent }}%</td><td>{{ r.connected }}</td><td>{{ r.interested }}</td><td>{{ r.disbursed }}</td><td>{{ r.amount|intcomma }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

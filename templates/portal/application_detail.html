@@ -1,0 +1,4 @@
+{% extends layout %}
+{% block heading %}{{ application.number }}{% endblock %}
+{% block actions %}<a class="btn ghost" href="{% url 'portal:lead_detail' application.lead.pk %}">Customer &amp; documents</a>{% endblock %}
+{% block content %}{% include "partials/application_body.html" %}{% endblock %}

@@ -1,0 +1,15 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}Banks &amp; loan schemes{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'portal:bank_new' %}">Add bank</a> <a class="btn" href="{% url 'portal:scheme_new' %}">Add scheme</a>{% endblock %}
+{% block content %}
+<div class="panel"><h2>Partner banks</h2><table class="stack">
+  <thead><tr><th>Bank</th><th>Contact</th><th>Phone</th><th>Schemes</th><th>Status</th></tr></thead>
+  <tbody>{% for b in banks %}<tr><td><a href="{% url 'portal:bank_edit' b.pk %}">{{ b.name }}</a></td><td>{{ b.contact_person|default:"-" }}</td><td>{{ b.phone|default:"-" }}</td><td>{{ b.scheme_count }}</td><td>{% if b.is_active %}<span class="badge verified">Active</span>{% else %}<span class="badge rejected">Inactive</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="5">Add your first bank.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="panel"><h2>Loan schemes</h2><table class="stack">
+  <thead><tr><th>Scheme</th><th>Bank</th><th>Type</th><th>Rate</th><th>Amount range (Rs)</th><th>Max tenure</th><th>Status</th></tr></thead>
+  <tbody>{% for s in schemes %}<tr><td><a href="{% url 'portal:scheme_edit' s.pk %}">{{ s.name }}</a></td><td>{{ s.bank.name }}</td><td>{{ s.get_loan_type_display }}</td><td>{{ s.interest_rate }}%</td><td>{{ s.min_amount|intcomma }} - {{ s.max_amount|intcomma }}</td><td>{{ s.max_tenure_months }} months</td><td>{% if s.is_active %}<span class="badge verified">Active</span>{% else %}<span class="badge rejected">Inactive</span>{% endif %}</td></tr>
+  {% empty %}<tr><td colspan="7">No schemes yet.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

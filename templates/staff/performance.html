@@ -1,0 +1,11 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}My performance{% endblock %}
+{% block content %}
+<div class="cards">{% for label, r in periods %}
+  <div class="card"><span>{{ label }}</span><b>{{ r.calls }}</b><small>{{ r.percent }}% of {{ r.target }} target</small><small>{{ r.connected }} connected &middot; {{ r.interested }} interested</small><small>{{ r.disbursed }} loans, Rs {{ r.amount|intcomma }}</small></div>
+{% endfor %}</div>
+<div class="grid">
+  <div class="panel"><h2>Daily calls (14 days)</h2>{% include "partials/bars.html" with data=trend %}</div>
+  <div class="panel"><h2>Call outcomes (30 days)</h2>{% include "partials/bars.html" with data=outcomes %}</div>
+</div>
+{% endblock %}

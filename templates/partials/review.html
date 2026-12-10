@@ -1,0 +1,6 @@
+<form method="post" action="{% url 'portal:document_review' d.pk %}" class="review">
+  {% csrf_token %}<input type="hidden" name="back" value="{{ back }}">
+  <input type="text" name="remarks" placeholder="Reason (if rejecting)" maxlength="255">
+  <button class="btn small ok" name="decision" value="verified">Verify</button>
+  <button class="btn small danger" name="decision" value="rejected">Reject</button>
+</form>

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block body_class %}desk{% endblock %}
+{% block body %}
+<aside class="sidebar">
+  <div class="brand">LoanDesk <span>CRM</span></div>
+  <nav>
+    {% if user.is_admin_role %}{% include "partials/admin_nav.html" %}{% else %}{% include "partials/staff_nav.html" %}{% endif %}
+  </nav>
+  <div class="who">
+    <strong>{{ user.display_name }}</strong><small>{{ user.get_role_display }}</small>
+    {% if user.is_admin_role %}<a href="{% url 'mobile_preview' %}">Open mobile view</a>{% endif %}
+    {% include "partials/logout.html" %}
+  </div>
+</aside>
+<main>
+  <header class="page-head"><h1>{% block heading %}{% endblock %}</h1><div class="actions">{% block actions %}{% endblock %}</div></header>
+  {% include "partials/messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

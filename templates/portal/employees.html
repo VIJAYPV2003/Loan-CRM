@@ -1,0 +1,13 @@
+{% extends layout %}
+{% block heading %}Employees &amp; access{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'portal:employee_new' %}">Add employee</a>{% endblock %}
+{% block content %}
+<div class="panel"><table class="stack">
+  <thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Phone</th><th>Daily target</th><th>Leads</th><th>Access</th></tr></thead>
+  <tbody>{% for e in employees %}<tr>
+    <td><a href="{% url 'portal:employee_edit' e.pk %}">{{ e }}</a></td><td>{{ e.username }}</td><td>{{ e.get_role_display }}</td>
+    <td>{{ e.phone|default:"-" }}</td><td>{% if e.role == 'staff' %}{{ e.daily_target }}{% else %}-{% endif %}</td><td>{{ e.lead_count }}</td>
+    <td>{% if e.is_active %}<span class="badge verified">Active</span>{% else %}<span class="badge rejected">Disabled</span>{% endif %}</td>
+  </tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

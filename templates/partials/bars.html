@@ -1,0 +1,5 @@
+<div class="bars">
+  {% for bar in data %}
+  <div class="bar-row"><span>{{ bar.label }}</span><div class="track"><div style="width:{{ bar.width }}%"></div></div><b>{{ bar.value }}</b></div>
+  {% endfor %}
+</div>

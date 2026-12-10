@@ -1,0 +1,11 @@
+{% extends layout %}
+{% block heading %}Document verification{% endblock %}
+{% block content %}
+<div class="tabs">{% for v, l in statuses %}<a href="?status={{ v }}" class="{% if status == v %}active{% endif %}">{{ l }}</a>{% endfor %}<a href="?status=all" class="{% if status == 'all' %}active{% endif %}">All</a></div>
+<div class="panel"><table class="stack">
+  <thead><tr><th>Customer</th><th>Document</th><th>Uploaded by</th><th>Status</th><th>File</th><th>Verify</th></tr></thead>
+  <tbody>{% for d in page %}<tr><td><a href="{% url 'portal:lead_detail' d.lead.pk %}">{{ d.lead.name }}</a></td><td>{{ d.get_doc_type_display }}</td><td>{{ d.uploaded_by|default:"-" }}<br><small>{{ d.uploaded_at|date:"d M" }}</small></td><td>{% include "partials/badge.html" with code=d.status label=d.get_status_display %}</td><td><a href="{% url 'document_file' d.pk %}" target="_blank">View</a></td><td>{% include "partials/review.html" with back="list" %}</td></tr>
+  {% empty %}<tr><td colspan="6">No documents.</td></tr>{% endfor %}</tbody>
+</table></div>
+{% include "partials/pager.html" %}
+{% endblock %}

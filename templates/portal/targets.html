@@ -1,0 +1,18 @@
+{% extends layout %}
+{% block heading %}Targets &amp; performance{% endblock %}
+{% block content %}
+<div class="grid">
+  <form method="get" class="panel"><h2>Show day</h2><div class="field"><input type="date" name="date" value="{{ day|date:'Y-m-d' }}"></div><button class="btn ghost">View</button></form>
+  <form method="post" class="panel">{% csrf_token %}<h2>Set daily call target</h2>
+    <div class="field"><select name="employee"><option value="">All staff</option>{% for r in rows %}<option value="{{ r.employee.pk }}">{{ r.employee }}</option>{% endfor %}</select></div>
+    <div class="field"><input type="number" name="target" min="1" max="1000" value="100" required></div>
+    <button class="btn">Update target</button>
+  </form>
+</div>
+<div class="panel"><h2>Performance on {{ day|date:"d M Y" }}</h2><table class="stack">
+  <thead><tr><th>Employee</th><th>Calls</th><th>Target</th><th>Progress</th><th>Connected</th><th>Interested</th><th>Disbursed</th></tr></thead>
+  <tbody>{% for r in rows %}<tr><td>{{ r.employee }}</td><td>{{ r.calls }}</td><td>{{ r.target }}</td>
+    <td><div class="progress mini"><div style="width:{% if r.percent > 100 %}100{% else %}{{ r.percent }}{% endif %}%"></div></div> {{ r.percent }}%</td>
+    <td>{{ r.connected }}</td><td>{{ r.interested }}</td><td>{{ r.disbursed }}</td></tr>{% endfor %}</tbody>
+</table></div>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in - LoanDesk CRM{% endblock %}
+{% block body_class %}{% if mobile_login %}m-app{% endif %}{% endblock %}
+{% block body %}
+<div class="auth"><div class="panel">
+  <div class="brand dark">LoanDesk <span>CRM</span></div>
+  <p class="muted">{% if mobile_login %}Admin mobile app{% else %}Loan Sales &amp; Call Centre{% endif %}</p>
+  <form method="post">
+    {% csrf_token %}
+    {% include "partials/form.html" %}
+    <button class="btn block">Sign in</button>
+  </form>
+  {% if demo_mode %}
+  <div class="demo">
+    <strong>Test logins</strong><br>
+    Admin: <code>admin</code> / <code>Admin@123</code>
+    {% if not mobile_login %}<br>Staff: <code>staff1</code> / <code>Staff@123</code>{% endif %}
+  </div>
+  {% endif %}
+  <p class="muted center">
+    {% if mobile_login %}<a href="{% url 'login' %}">Desktop sign in</a>{% else %}<a href="{% url 'mobile_preview' %}">Admin mobile layout</a>{% endif %}
+  </p>
+</div></div>
+{% endblock %}

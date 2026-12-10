@@ -1,0 +1,11 @@
+{% load humanize %}
+<dl>
+  <dt>Phone</dt><dd><a href="tel:+91{{ lead.phone }}">{{ lead.phone }}</a></dd>
+  <dt>Email</dt><dd>{{ lead.email|default:"-" }}</dd>
+  <dt>City</dt><dd>{{ lead.city|default:"-" }}</dd>
+  <dt>Loan type</dt><dd>{{ lead.get_loan_type_display }}</dd>
+  <dt>Amount required</dt><dd>Rs {{ lead.amount_required|default_if_none:"-"|intcomma }}</dd>
+  <dt>Monthly income</dt><dd>Rs {{ lead.monthly_income|default_if_none:"-"|intcomma }}</dd>
+  <dt>Source</dt><dd>{{ lead.source|default:"-" }}</dd>
+  <dt>Status</dt><dd>{% include "partials/badge.html" with code=lead.status label=lead.get_status_display %}</dd>
+</dl>

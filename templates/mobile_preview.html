@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Mobile Admin Preview - LoanDesk CRM{% endblock %}
+{% block body_class %}preview{% endblock %}
+{% block body %}
+<div class="preview-info">
+  <h1>Mobile Admin Portal</h1>
+  <p>The complete admin portal in a mobile app layout. Sign in inside the phone with the admin account{% if demo_mode %} (<code>admin</code> / <code>Admin@123</code>){% endif %}.</p>
+  <p>On a real phone, open <a href="{% url 'mobile:dashboard' %}">/m/</a> directly.</p>
+  <p><a href="{% url 'login' %}">Back to desktop sign in</a></p>
+</div>
+<div class="phone"><iframe src="{% url 'mobile:dashboard' %}" title="Mobile admin portal"></iframe></div>
+{% endblock %}

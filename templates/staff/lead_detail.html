@@ -1,0 +1,39 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}{{ lead.name }}{% endblock %}
+{% block actions %}<a class="btn" href="tel:+91{{ lead.phone }}">Dial {{ lead.phone }}</a>{% if not has_open %} <a class="btn ghost" href="{% url 'staff:application_new' lead.pk %}">New loan application</a>{% endif %}{% endblock %}
+{% block content %}
+<div class="grid">
+  <form method="post" action="{% url 'staff:log_call' lead.pk %}" class="panel">
+    {% csrf_token %}<h2>Update call status</h2>
+    {% include "partials/form.html" with form=call_form %}
+    <button class="btn" name="save_next" value="1">Save &amp; next lead</button> <button class="btn ghost">Save</button>
+  </form>
+  <div class="panel"><h2>Customer details</h2>{% include "partials/lead_info.html" %}</div>
+</div>
+<div class="panel"><h2>Schemes to introduce</h2><table class="stack">
+  <thead><tr><th>Bank</th><th>Scheme</th><th>Rate</th><th>Amount range (Rs)</th><th>Eligibility</th></tr></thead>
+  <tbody>{% for s in schemes %}<tr><td>{{ s.bank.name }}</td><td>{{ s.name }}</td><td>{{ s.interest_rate }}%</td><td>{{ s.min_amount|intcomma }} - {{ s.max_amount|intcomma }}</td><td>{{ s.eligibility|default:"-" }}</td></tr>{% empty %}<tr><td colspan="5">No active scheme for this loan type.</td></tr>{% endfor %}</tbody>
+</table></div>
+<div class="grid">
+  <form method="post" action="{% url 'staff:document_upload' lead.pk %}" enctype="multipart/form-data" class="panel">
+    {% csrf_token %}<h2>Upload document</h2>
+    {% include "partials/form.html" with form=document_form %}
+    <small class="muted">PDF, JPG or PNG up to 5 MB.</small><br><button class="btn">Upload</button>
+  </form>
+  <div class="panel"><h2>Document status</h2>
+    {% if missing %}<p class="muted">Still needed: {{ missing|join:", " }}</p>{% else %}<p class="muted">All required documents verified.</p>{% endif %}
+    <ul class="timeline">{% for d in lead.documents.all %}<li><a href="{% url 'document_file' d.pk %}" target="_blank">{{ d.get_doc_type_display }}</a> {% include "partials/badge.html" with code=d.status label=d.get_status_display %}<br>{{ d.remarks }}</li>{% empty %}<li>No documents yet.</li>{% endfor %}</ul>
+  </div>
+</div>
+<div class="grid">
+  <form method="post" action="{% url 'staff:followup_add' lead.pk %}" class="panel">
+    {% csrf_token %}<h2>Schedule follow-up</h2>
+    {% include "partials/form.html" with form=followup_form %}
+    <button class="btn ghost">Schedule</button>
+  </form>
+  <div class="panel"><h2>Loan applications</h2>
+    <ul class="timeline">{% for a in lead.applications.all %}<li><a href="{% url 'staff:application_detail' a.pk %}">{{ a.number }}</a> {% include "partials/badge.html" with code=a.status label=a.get_status_display %}<br>{{ a.scheme }}</li>{% empty %}<li>No applications yet.</li>{% endfor %}</ul>
+  </div>
+</div>
+{% include "partials/history.html" %}
+{% endblock %}

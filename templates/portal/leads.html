@@ -1,0 +1,34 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}Leads{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'portal:lead_new' %}">Add lead</a> <a class="btn ghost" href="{% url 'portal:lead_upload' %}">Bulk upload</a> <a class="btn ghost" href="{% url 'portal:distribute' %}">Distribute</a>{% endblock %}
+{% block content %}
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ request.GET.q }}" placeholder="Name, phone or city">
+  <select name="status"><option value="">All statuses</option>{% for v, l in statuses %}<option value="{{ v }}" {% if request.GET.status == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="loan_type"><option value="">All loan types</option>{% for v, l in loan_types %}<option value="{{ v }}" {% if request.GET.loan_type == v %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+  <select name="employee"><option value="">All employees</option><option value="none" {% if request.GET.employee == 'none' %}selected{% endif %}>Unassigned</option>{% for e in employees %}<option value="{{ e.pk }}" {% if request.GET.employee == e.pk|stringformat:'d' %}selected{% endif %}>{{ e }}</option>{% endfor %}</select>
+  <button class="btn ghost">Filter</button>
+</form>
+<form method="post" action="{% url 'portal:lead_bulk' %}">
+  {% csrf_token %}
+  <div class="filters">
+    <select name="employee"><option value="">Assign selected to...</option><option value="none">Return to pool</option>{% for e in employees %}<option value="{{ e.pk }}">{{ e }}</option>{% endfor %}</select>
+    <button class="btn">Apply</button>
+    <label class="inline"><input type="checkbox" data-select-all> Select all on page</label>
+  </div>
+  <div class="panel">
+    <table class="stack">
+      <thead><tr><th></th><th>Name</th><th>Phone</th><th>Loan</th><th>Amount (Rs)</th><th>Status</th><th>Assigned to</th></tr></thead>
+      <tbody>{% for lead in page %}<tr>
+        <td><input type="checkbox" name="lead" value="{{ lead.pk }}" aria-label="Select {{ lead.name }}"></td>
+        <td><a href="{% url 'portal:lead_detail' lead.pk %}">{{ lead.name }}</a></td>
+        <td>{{ lead.phone }}</td><td>{{ lead.get_loan_type_display }}</td>
+        <td>{{ lead.amount_required|default_if_none:"-"|intcomma }}</td>
+        <td>{% include "partials/badge.html" with code=lead.status label=lead.get_status_display %}</td>
+        <td>{{ lead.assigned_to|default:"Unassigned" }}</td>
+      </tr>{% empty %}<tr><td colspan="7">No leads match.</td></tr>{% endfor %}</tbody>
+    </table>
+  </div>
+</form>
+{% include "partials/pager.html" %}
+{% endblock %}

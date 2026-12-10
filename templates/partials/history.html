@@ -1,0 +1,8 @@
+<div class="grid">
+  <div class="panel"><h2>Call history</h2>
+    <ul class="timeline">{% for c in lead.calls.all %}<li><strong>{{ c.get_outcome_display }}</strong><br>{{ c.remarks }}<small>{{ c.employee }} &middot; {{ c.called_at|date:"d M Y, h:i A" }}</small></li>{% empty %}<li>No calls yet.</li>{% endfor %}</ul>
+  </div>
+  <div class="panel"><h2>Follow-ups</h2>
+    <ul class="timeline">{% for f in lead.followups.all %}<li><strong>{{ f.scheduled_at|date:"d M Y, h:i A" }}</strong> {% if f.is_done %}<span class="badge verified">Done</span>{% elif f.is_overdue %}<span class="badge rejected">Overdue</span>{% else %}<span class="badge pending">Pending</span>{% endif %}<br>{{ f.note }}</li>{% empty %}<li>None scheduled.</li>{% endfor %}</ul>
+  </div>
+</div>

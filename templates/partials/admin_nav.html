@@ -1,0 +1,14 @@
+{% with current=request.resolver_match.url_name %}
+<a href="{% url 'portal:dashboard' %}" class="{% if current == 'dashboard' %}active{% endif %}">Dashboard</a>
+<a href="{% url 'portal:leads' %}" class="{% if 'lead' in current and current != 'distribute' %}active{% endif %}">Leads</a>
+<a href="{% url 'portal:distribute' %}" class="{% if current == 'distribute' %}active{% endif %}">Lead Distribution</a>
+<a href="{% url 'portal:employees' %}" class="{% if 'employee' in current %}active{% endif %}">Employees &amp; Access</a>
+<a href="{% url 'portal:targets' %}" class="{% if current == 'targets' %}active{% endif %}">Targets &amp; Performance</a>
+<a href="{% url 'portal:customers' %}" class="{% if current == 'customers' %}active{% endif %}">Customers</a>
+<a href="{% url 'portal:followups' %}" class="{% if current == 'followups' %}active{% endif %}">Follow-ups</a>
+<a href="{% url 'portal:documents' %}" class="{% if current == 'documents' %}active{% endif %}">Documents</a>
+<a href="{% url 'portal:banks' %}" class="{% if 'bank' in current or 'scheme' in current %}active{% endif %}">Banks &amp; Schemes</a>
+<a href="{% url 'portal:applications' %}" class="{% if 'application' in current %}active{% endif %}">Loan Applications</a>
+<a href="{% url 'portal:approvals' %}" class="{% if current == 'approvals' %}active{% endif %}">Approvals &amp; Closure</a>
+<a href="{% url 'portal:reports' %}" class="{% if current == 'reports' %}active{% endif %}">Reports &amp; Analytics</a>
+{% endwith %}

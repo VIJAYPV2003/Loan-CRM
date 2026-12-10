@@ -1,0 +1,38 @@
+from django.urls import path
+
+from . import views
+
+urlpatterns = [
+    path("", views.dashboard, name="dashboard"),
+    path("menu/", views.menu, name="menu"),
+    path("leads/", views.lead_list, name="leads"),
+    path("leads/new/", views.lead_edit, name="lead_new"),
+    path("leads/upload/", views.lead_upload, name="lead_upload"),
+    path("leads/template.csv", views.lead_template, name="lead_template"),
+    path("leads/bulk/", views.lead_bulk, name="lead_bulk"),
+    path("leads/<int:pk>/", views.lead_detail, name="lead_detail"),
+    path("leads/<int:pk>/edit/", views.lead_edit, name="lead_edit"),
+    path("leads/<int:pk>/document/", views.document_upload, name="document_upload"),
+    path("leads/<int:pk>/followup/", views.followup_add, name="followup_add"),
+    path("leads/<int:pk>/apply/", views.application_new, name="application_new"),
+    path("distribute/", views.distribute, name="distribute"),
+    path("employees/", views.employee_list, name="employees"),
+    path("employees/new/", views.employee_edit, name="employee_new"),
+    path("employees/<int:pk>/", views.employee_edit, name="employee_edit"),
+    path("targets/", views.targets, name="targets"),
+    path("customers/", views.customer_list, name="customers"),
+    path("followups/", views.followup_list, name="followups"),
+    path("followups/<int:pk>/done/", views.followup_done, name="followup_done"),
+    path("documents/", views.document_list, name="documents"),
+    path("documents/<int:pk>/review/", views.document_review, name="document_review"),
+    path("banks/", views.bank_list, name="banks"),
+    path("banks/new/", views.bank_edit, name="bank_new"),
+    path("banks/<int:pk>/", views.bank_edit, name="bank_edit"),
+    path("schemes/new/", views.scheme_edit, name="scheme_new"),
+    path("schemes/<int:pk>/", views.scheme_edit, name="scheme_edit"),
+    path("applications/", views.application_list, name="applications"),
+    path("applications/<int:pk>/", views.application_detail, name="application_detail"),
+    path("approvals/", views.approvals, name="approvals"),
+    path("reports/", views.reports, name="reports"),
+    path("reports/export.csv", views.report_export, name="report_export"),
+]

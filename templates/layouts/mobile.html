@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block body_class %}m-app{% endblock %}
+{% block body %}
+{% with current=request.resolver_match.url_name %}
+<header class="appbar">
+  {% if current != 'dashboard' %}<button type="button" class="back" data-back aria-label="Back">&#8249;</button>{% endif %}
+  <h1>{% block heading %}{% endblock %}</h1>
+</header>
+<main>
+  <div class="actions">{% block actions %}{% endblock %}</div>
+  {% include "partials/messages.html" %}
+  {% block content %}{% endblock %}
+</main>
+<nav class="tabbar">
+  <a href="{% url 'portal:dashboard' %}" class="{% if current == 'dashboard' %}active{% endif %}"><i>&#8962;</i>Home</a>
+  <a href="{% url 'portal:leads' %}" class="{% if current == 'leads' %}active{% endif %}"><i>&#9776;</i>Leads</a>
+  <a href="{% url 'portal:distribute' %}" class="{% if current == 'distribute' %}active{% endif %}"><i>&#8644;</i>Assign</a>
+  <a href="{% url 'portal:applications' %}" class="{% if current == 'applications' %}active{% endif %}"><i>&#8377;</i>Loans</a>
+  <a href="{% url 'portal:menu' %}" class="{% if current == 'menu' %}active{% endif %}"><i>&#8943;</i>More</a>
+</nav>
+{% endwith %}
+{% endblock %}

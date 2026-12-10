@@ -1,0 +1,19 @@
+{% extends layout %}
+{% block heading %}Bulk lead upload{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" class="panel narrow">
+  {% csrf_token %}
+  <p>Upload a <strong>.csv</strong> or <strong>.xlsx</strong> file. Columns <code>name</code> and <code>phone</code> are required; email, city, loan_type, amount_required, monthly_income and source are optional. Duplicate and invalid numbers are skipped.</p>
+  <p><a href="{% url 'portal:lead_template' %}">Download the sample template</a></p>
+  {% include "partials/form.html" %}
+  <button class="btn">Upload</button>
+</form>
+{% if result %}
+<div class="panel">
+  <h2>{{ result.created }} lead(s) imported, {{ result.skipped_count }} skipped</h2>
+  {% if result.skipped %}<table class="stack"><thead><tr><th>Row</th><th>Reason</th></tr></thead><tbody>
+    {% for row, reason in result.skipped %}<tr><td>{{ row }}</td><td>{{ reason }}</td></tr>{% endfor %}</tbody></table>{% endif %}
+  {% if result.created %}<p><a class="btn" href="{% url 'portal:distribute' %}">Distribute them now</a></p>{% endif %}
+</div>
+{% endif %}
+{% endblock %}

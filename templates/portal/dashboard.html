@@ -1,0 +1,24 @@
+{% extends layout %}{% load humanize %}
+{% block heading %}Dashboard{% endblock %}
+{% block actions %}<a class="btn" href="{% url 'portal:distribute' %}">Distribute today's leads</a> <a class="btn ghost" href="{% url 'portal:lead_upload' %}">Upload leads</a>{% endblock %}
+{% block content %}
+<div class="cards">
+  {% for label, value, note, target in cards %}
+  {% if target == 'targets' %}{% url 'portal:targets' as link %}{% elif target == 'leads' %}{% url 'portal:leads' as link %}{% elif target == 'customers' %}{% url 'portal:customers' as link %}{% elif target == 'followups' %}{% url 'portal:followups' as link %}{% elif target == 'documents' %}{% url 'portal:documents' as link %}{% elif target == 'applications' %}{% url 'portal:applications' as link %}{% else %}{% url 'portal:approvals' as link %}{% endif %}
+  <a class="card" href="{{ link }}"><span>{{ label }}</span><b>{{ value|intcomma }}</b><small>{{ note }}</small></a>
+  {% endfor %}
+</div>
+<div class="panel"><h2>Team target today: {{ percent }}%</h2><div class="progress"><div style="width:{{ percent }}%"></div></div></div>
+<div class="grid">
+  <div class="panel"><h2>Calls in the last 7 days</h2>{% include "partials/bars.html" with data=trend %}</div>
+  <div class="panel"><h2>Lead pipeline</h2>{% include "partials/bars.html" with data=funnel %}</div>
+</div>
+<div class="panel">
+  <h2>Top callers today</h2>
+  <table class="stack">
+    <thead><tr><th>Employee</th><th>Calls</th><th>Target</th><th>Achieved</th><th>Interested</th></tr></thead>
+    <tbody>{% for r in rows %}<tr><td>{{ r.employee }}</td><td>{{ r.calls }}</td><td>{{ r.target }}</td><td>{{ r.percent }}%</td><td>{{ r.interested }}</td></tr>
+    {% empty %}<tr><td colspan="5">No staff yet.</td></tr>{% endfor %}</tbody>
+  </table>
+</div>
+{% endblock %}
