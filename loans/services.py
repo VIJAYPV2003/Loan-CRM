@@ -38,16 +38,49 @@ def missing_documents(lead):
 
 @transaction.atomic
 def create_application(application, user):
-    lead = application.lead
-    if lead.applications.filter(status__in=LoanApplication.OPEN_STATUSES).exists():
-        raise ValidationError("This customer already has an open loan application.")
+    lead = Lead.objects.select_for_update().get(
+        pk=application.lead_id
+    )
+    scheme = application.scheme
+
+    if scheme.loan_type != lead.loan_type:
+        raise ValidationError(
+            "Select a scheme matching the customer's loan type."
+        )
+
+    if not scheme.is_active or not scheme.bank.is_active:
+        raise ValidationError(
+            "The selected scheme or bank is inactive."
+        )
+
+    if not scheme.min_amount <= application.amount_requested <= scheme.max_amount:
+        raise ValidationError(
+            "Requested amount is outside the scheme limits."
+        )
+
+    if not 1 <= application.tenure_months <= scheme.max_tenure_months:
+        raise ValidationError("Invalid loan tenure.")
+
+    if lead.applications.filter(
+        status__in=LoanApplication.OPEN_STATUSES
+    ).exists():
+        raise ValidationError(
+            "This customer already has an open loan application."
+        )
+
     application.created_by = user
     application.save()
+
     ApplicationUpdate.objects.create(
-        application=application, status=application.status, note="Application created", user=user
+        application=application,
+        status=application.status,
+        note="Application created",
+        user=user
     )
+
     lead.status = Lead.Status.APPLICATION
     lead.save(update_fields=["status", "updated_at"])
+
     return application
 
 
@@ -63,14 +96,44 @@ def change_status(application, new_status, user, note="", amount=None, bank_refe
         if missing:
             raise ValidationError("Verify these documents first: " + ", ".join(missing))
     elif new_status == S.APPROVED:
-        if not amount:
-            raise ValidationError("Enter the approved amount.")
-        application.amount_approved, application.approved_at = amount, now
+        if amount is None or amount <= 0:
+            raise ValidationError(
+                "Enter a valid approved amount."
+            )
+
+        if amount > application.amount_requested:
+            raise ValidationError(
+                "Approved amount cannot exceed the requested amount."
+            )
+
+        if not application.scheme.min_amount <= amount <= application.scheme.max_amount:
+            raise ValidationError(
+                "Approved amount must be within the scheme limits."
+            )
+
+        application.amount_approved = amount
+        application.approved_at = now
     elif new_status == S.DISBURSED:
-        amount = amount or application.amount_approved
+        if amount is None:
+            amount = application.amount_approved
+
+        if amount is None or amount <= 0:
+            raise ValidationError(
+                "Enter a valid disbursal amount."
+            )
+
+        if application.amount_approved is None:
+            raise ValidationError(
+                "The loan must be approved first."
+            )
+
         if amount > application.amount_approved:
-            raise ValidationError("Disbursed amount cannot exceed the approved amount.")
-        application.amount_disbursed, application.disbursed_at = amount, now
+            raise ValidationError(
+                "Disbursed amount cannot exceed the approved amount."
+            )
+
+        application.amount_disbursed = amount
+        application.disbursed_at = now
     elif new_status == S.REJECTED and not note:
         raise ValidationError("Add a note explaining the rejection.")
 

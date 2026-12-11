@@ -5,6 +5,8 @@ import re
 from zipfile import BadZipFile
 
 from django.db import transaction
+from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.utils import timezone
 from openpyxl import load_workbook
 from openpyxl.utils.exceptions import InvalidFileException
@@ -63,11 +65,15 @@ def _to_int(value):
 
 def _match_loan_type(value):
     text = str(value or "").strip().lower()
-    for code, label in LoanType.choices:
-        if text in (code, label.lower()):
-            return code
-    return LoanType.PERSONAL
 
+    if not text:
+        return LoanType.PERSONAL
+
+    for code, label in LoanType.choices:
+        if text in (code.lower(), label.lower()):
+            return code
+
+    return None
 
 def import_leads(upload):
     """Create leads from a file. Returns (created_count, [(row_number, reason), ...])."""
@@ -80,6 +86,20 @@ def import_leads(upload):
             continue
         name = str(row.get("name", "")).strip()
         phone = normalize_phone(row.get("phone"))
+        email = str(row.get("email", "") or "").strip()
+
+        if email:
+            try:
+                validate_email(email)
+            except ValidationError:
+                skipped.append((number, "Invalid email address"))
+                continue
+        loan_type = _match_loan_type(row.get("loan_type"))
+
+        if loan_type is None:
+            skipped.append((number, "Invalid loan type"))
+            continue
+
         if not name:
             skipped.append((number, "Name is missing"))
         elif not phone_validator.regex.match(phone):
@@ -91,9 +111,9 @@ def import_leads(upload):
             new_leads.append(Lead(
                 name=name[:100],
                 phone=phone,
-                email=str(row.get("email", "")).strip()[:254],
+                email=email,
                 city=str(row.get("city", "")).strip()[:60],
-                loan_type=_match_loan_type(row.get("loan_type")),
+                loan_type=loan_type,
                 amount_required=_to_int(row.get("amount_required", "")),
                 monthly_income=_to_int(row.get("monthly_income", "")),
                 source=str(row.get("source", "")).strip()[:60] or "Bulk upload",
@@ -175,8 +195,12 @@ def record_call(lead, employee, outcome, remarks="", follow_up_at=None):
     lead.save(update_fields=["status", "last_called_at", "updated_at"])
 
     # This call completes any follow-up that was due today or earlier.
+    # Complete follow-ups that are already due.
     FollowUp.objects.filter(
-        lead=lead, is_done=False, scheduled_at__date__lte=timezone.localdate()
+        lead=lead,
+        employee=employee,
+        is_done=False,
+        scheduled_at__lte=now
     ).update(is_done=True, done_at=now)
 
     if follow_up_at:

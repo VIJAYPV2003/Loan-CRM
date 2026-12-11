@@ -21,13 +21,40 @@ class LeadForm(forms.ModelForm):
         self.fields["assigned_to"].queryset = active_staff()
 
     def save(self, commit=True):
-        if "assigned_to" in self.changed_data:
-            self.instance.assigned_at = timezone.now() if self.instance.assigned_to else None
-        return super().save(commit)
+        assignment_changed = "assigned_to" in self.changed_data
+
+        if assignment_changed:
+            self.instance.assigned_at = (
+                timezone.now() if self.instance.assigned_to else None
+            )
+
+        lead = super().save(commit)
+
+        if commit and assignment_changed and lead.assigned_to_id:
+            FollowUp.objects.filter(
+                lead=lead,
+                is_done=False
+            ).update(employee=lead.assigned_to)
+
+        return lead
 
 
 class UploadForm(forms.Form):
-    file = forms.FileField(widget=forms.FileInput(attrs={"accept": ".csv,.xlsx"}))
+    file = forms.FileField(
+        widget=forms.FileInput(
+            attrs={"accept": ".csv,.xlsx"}
+        )
+    )
+
+    def clean_file(self):
+        upload = self.cleaned_data["file"]
+
+        if upload.size > 5 * 1024 * 1024:
+            raise forms.ValidationError(
+                "Upload a file no larger than 5 MB."
+            )
+
+        return upload
 
 
 class DistributeForm(forms.Form):
